@@ -11,10 +11,10 @@ end)
 --  auto - let Hyprland decide on a position.
 --    By default, it places each new monitor to the right of existing ones,
 --    using the monitor’s top left corner as the root point.
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "1" })
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 
 hl.config({
-  general = {
+  general    = {
     border_size = 0,
     gaps_in = 0,
     gaps_out = 0,
@@ -22,12 +22,12 @@ hl.config({
   },
   decoration = { blur = { enabled = false }, shadow = { enabled = false } },
   animations = { enabled = false },
-  misc = {
+  misc       = {
     disable_hyprland_logo = true,
     disable_splash_rendering = true,
     focus_on_activate = true,
   },
-  input = { natural_scroll = true }
+  input      = { natural_scroll = true, touchpad = { natural_scroll = true } },
 })
 
 local dsp     = hl.dsp

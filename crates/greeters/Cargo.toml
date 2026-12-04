@@ -9,7 +9,7 @@ keywords = ["greetd", "greeter", "lightdm", "wayland", "webkit"]
 categories = ["GUI"]
 
 [dependencies]
-gettext-rs = { version = "0.8", features = ["gettext-system"] }
+gettext-rs = { version = "0.9", features = ["gettext-system"] }
 libc = "0.2"
 log = "0.4"
 pwd = "1"
