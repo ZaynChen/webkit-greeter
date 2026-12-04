@@ -1,0 +1,60 @@
+# Maintainer: Zayn Chen <zaynchen@qq.com>
+pkgname=webkit-greeter-git
+_pkgname=webkit-greeter
+_themepkgname=lightdm-webkit-theme-litarvan
+pkgver=r92.52a05b9
+pkgrel=1
+pkgdesc='A greeter made with WebKitGTK for greetd and lightdm'
+arch=(x86_64)
+url="https://github.com/ZaynChen/$_pkgname"
+license=(GPL-3.0-or-later)
+depends=(systemd webkitgtk-6.0)
+makedepends=(rust cargo git openssl npm)
+optdepends=(accountsservice greetd lightdm)
+provides=(webkit-greeter=${pkgver})
+conflicts=(webkit-greeter)
+backup=("etc/$_pkgname/$_pkgname.toml")
+options=(!debug)
+source=("git+$url"
+        "git+https://github.com/ZaynChen/$_themepkgname")
+sha256sums=('SKIP' 'SKIP')
+
+pkgver() {
+  cd "$_pkgname"
+  printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+prepare() {
+  cd "$_pkgname"
+  git submodule init
+  git config submodule.themes/litarvan.url "$srcdir/$_themepkgname"
+  git -c protocol.file.allow=always submodule update
+}
+
+build() {
+  cd "$_pkgname"
+  cargo build --release --locked
+
+  cd "$srcdir/$_themepkgname"
+  ./build.sh
+}
+
+package() {
+  install -Dm0755 "$_pkgname/target/release/$_pkgname" "$pkgdir/usr/bin/$_pkgname"
+  install -Dm0755 "$_pkgname/target/release/libwebext.so" "$pkgdir/usr/lib/$_pkgname/libwebext.so"
+
+  install -Dm0644 "$_pkgname/data/$_pkgname.toml" "$pkgdir/etc/$_pkgname/$_pkgname.toml"
+  install -Dm0644 "$_pkgname/data/$_pkgname.sysusers" "$pkgdir/usr/lib/sysusers.d/$_pkgname.conf"
+  install -Dm0644 "$_pkgname/data/$_pkgname.tmpfiles" "$pkgdir/usr/lib/tmpfiles.d/$_pkgname.conf"
+
+  install -Dm0644 $_pkgname/examples/* -t "$pkgdir/usr/share/doc/$_pkgname/examples"
+
+  install -Dm0644 "$_pkgname/LICENSE" -t "$pkgdir/usr/share/licenses/webkit-greeter"
+
+  _themepkg="$_themepkgname/*-$(cat $_themepkgname/version).tar.gz"
+  _themepkgdir="$pkgdir/usr/share/$_pkgname/themes/litarvan"
+  install -Dm0755 $_themepkg -t $_themepkgdir
+  tar -xf $_themepkg -C $_themepkgdir
+
+  install -Dm0644 "$_themepkgname/LICENSE" -t "$pkgdir/usr/share/licenses/$_themepkgname"
+}
